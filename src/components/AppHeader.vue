@@ -67,7 +67,6 @@ function handleLogout() {
 
 <style scoped>
 .app-header {
-  background: #fff;
   padding: 0 24px;
   display: flex;
   align-items: center;
@@ -91,6 +90,6 @@ function handleLogout() {
   color: #10b981;
 }
 .user-greeting {
-  color: rgba(0, 0, 0, 0.65);
+  /* Inherit from Ant Design Layout header — adapts to dark/light mode */
 }
 </style>

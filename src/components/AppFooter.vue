@@ -11,7 +11,6 @@ const year = new Date().getFullYear();
 <style scoped>
 .app-footer {
   text-align: center;
-  color: rgba(0, 0, 0, 0.45);
   font-size: 14px;
 }
 </style>
