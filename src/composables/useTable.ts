@@ -2,8 +2,11 @@
  * Composable para manejar el estado de tablas paginadas.
  * Llama a dataProvider.getList internamente y expone estado reactivo
  * para paginación, filtros, carga y datos.
+ *
+ * Soporta opciones reactivas (Ref/ComputedRef) para `enabled` y `extraParams`,
+ * permitiendo que la tabla responda a cambios en tiempo real.
  */
-import { ref, reactive, watch, computed, type Ref } from 'vue';
+import { ref, watch, computed, toValue, type Ref, type MaybeRefOrGetter } from 'vue';
 import { getList, type GetListResult } from '@/providers/dataProvider';
 import type { CrudFilter, BaseRecord, UseTableOptions } from '@/types';
 
@@ -31,14 +34,21 @@ export function useTable<T = BaseRecord>(
   const pageSize = ref(20);
   const filters = ref<CrudFilter[]>(options?.permanent ?? []);
 
-  // Whether the query is enabled
-  const enabled = options?.enabled ?? true;
+  // Unwrap enabled (supports plain boolean, Ref, getter)
+  const enabled = computed(() => {
+    const e = options?.enabled;
+    if (e === undefined || e === null) return true;
+    return toValue(e);
+  });
 
-  // Extra params (e.g., ?oficina=X for prices)
-  const extraParams = computed(() => options?.extraParams ?? {});
+  // Unwrap extraParams (supports plain object, Ref, getter)
+  const extraParams = computed(() => {
+    const ep = options?.extraParams;
+    return (ep ? toValue(ep) : {}) as Record<string, string>;
+  });
 
   async function fetchData() {
-    if (!enabled) {
+    if (!enabled.value) {
       loading.value = false;
       return;
     }
@@ -87,15 +97,16 @@ export function useTable<T = BaseRecord>(
     current.value = 1;
   }
 
-  // Watch pagination, filters, and extraParams changes
+  // Watch pagination, filters, and extraParams changes.
+  // immediate: true ensures data is fetched on first render.
   watch(
-    [current, pageSize, filters, extraParams, () => enabled],
+    [current, pageSize, filters, extraParams, enabled],
     () => {
-      if (enabled) {
+      if (enabled.value) {
         fetchData();
       }
     },
-    { deep: true },
+    { deep: true, immediate: true },
   );
 
   return {

@@ -1,7 +1,7 @@
 /**
  * Tipos para la capa de datos genérica (dataProvider + composables).
  */
-import type { VNode } from 'vue';
+import type { VNode, MaybeRefOrGetter } from 'vue';
 
 export interface BaseRecord {
   id: string | number;
@@ -36,8 +36,8 @@ export interface TableProps<T = any> {
 
 export interface UseTableOptions {
   permanent?: CrudFilter[];
-  enabled?: boolean;
-  extraParams?: Record<string, string>;
+  enabled?: MaybeRefOrGetter<boolean>;
+  extraParams?: MaybeRefOrGetter<Record<string, string> | undefined>;
 }
 
 export interface PaginationState {
